@@ -22,17 +22,22 @@ export const NEMO_CZ = 29.5;
 export const MODEL_CENTER_X = 30.0;
 export const MODEL_CENTER_Z = 30.0;
 
-/** 胸腔小骨头彩蛋中心层高 */
-export const BONE_CENTER_Y = 26.5;
-
 /** 同向光源眼神光所在层（非镜像对称，供校验脚本豁免单向受光行） */
 export const EYE_GLINT_Y = 64;
 
-/** 剖视骨架模式的正面躯干切口最高层 */
-export const CUTAWAY_MAX_Y = 42;
-
-/** 剖视骨架模式的正面躯干前切 Z 阈值 */
-export const CUTAWAY_FRONT_Z = 31;
+/** 严格自底向上的 10 步高度层映射（保证零跨层悬空、零悬浮子装配） */
+export function getStepIdForLayerY(y: number): BuildStepId {
+  if (y <= 4) return 1;
+  if (y <= 12) return 2;
+  if (y <= 20) return 3;
+  if (y <= 35) return 4;
+  if (y <= 44) return 5;
+  if (y <= 46) return 6;
+  if (y <= 54) return 7;
+  if (y <= 60) return 8;
+  if (y <= 70) return 9;
+  return 10;
+}
 
 function keyOf(x: number, y: number, z: number): string {
   return `${x},${y},${z}`;
@@ -488,9 +493,9 @@ export function generateNemoVoxels(): VoxelCell[] {
   }
 
   // =========================================================================
-  // 步骤 2：纯粹暖核桃棕笔直贯通主骨架 + 上下对称夹托胸腔大号 3D「积木小骨头」彩蛋（y = 7..55）
+  // 内部承重主脊柱（y = 7..55，暖核桃结构棕，纯直柱无外露、为上下外壳提供稳固支撑）
   // =========================================================================
-  // 2A. 锁牢双腿的稳固承重底盘（y = 7..12，留出 y = 4..6 完整外壳确保 0 外露）
+  // 2A. 锁牢双腿与下腹的稳固承重底盘（y = 7..12，留出 y = 4..6 完整外壳确保 0 外露）
   for (let y = 7; y <= 12; y++) {
     for (let x = 22; x <= 37; x++) {
       for (let z = 25; z <= 33; z++) {
@@ -501,8 +506,7 @@ export function generateNemoVoxels(): VoxelCell[] {
     }
   }
 
-  // 2B. 从底盘一路笔直竖立贯通至头颅内部的纯粹暖核桃棕主脊柱（y = 13..55，x = 27..32，z = 27..30）
-  // 全程 43 层横截面完全一致，零台阶、零拐角、零缺口，干净挺拔！
+  // 2B. 从底盘一路笔直竖立贯通至头颅内部的暖核桃棕主脊柱（y = 13..55，x = 27..32，z = 27..30）
   for (let y = 13; y <= 55; y++) {
     for (let x = 27; x <= 32; x++) {
       for (let z = 27; z <= 30; z++) {
@@ -514,7 +518,6 @@ export function generateNemoVoxels(): VoxelCell[] {
   }
 
   // 2C. 胸腔下承托底座（y = 13..20）+ 骨杆上下 100% 镜像对称夹托块（下 y = 21..24，上 y = 29..32）
-  // 取消中间红板，让小骨头上下连接方式完全对称统一、稳稳镶嵌在笔直主柱正前方！
   for (let y = 13; y <= 20; y++) {
     const xPad = y >= 18 ? 25 : 26;
     for (let x = xPad; x <= 59 - xPad; x++) {
@@ -525,7 +528,6 @@ export function generateNemoVoxels(): VoxelCell[] {
       }
     }
   }
-  // 骨杆正下方（y = 21..24）与正上方（y = 29..32）对称承托夹块（x = 26..33, z = 29..32）
   for (const y of [21, 22, 23, 24, 29, 30, 31, 32]) {
     for (let x = 26; x <= 33; x++) {
       for (let z = 29; z <= 32; z++) {
@@ -534,8 +536,7 @@ export function generateNemoVoxels(): VoxelCell[] {
     }
   }
 
-  // 2D. 胸腔内藏超大立体 3D「积木小骨头」彩蛋（y = 21..32, x = 21..38, z = 29..33）
-  // 粗壮立体骨杆（y = 25..28, x = 25..34, z = 29..32，上下分别与对称核桃棕夹托块严丝合缝咬合！）
+  // 2D. 胸腔内藏超大立体 3D「积木小骨头」（y = 21..32, x = 21..38, z = 29..33）
   for (let y = 25; y <= 28; y++) {
     for (let x = 25; x <= 34; x++) {
       for (let z = 29; z <= 32; z++) {
@@ -545,7 +546,6 @@ export function generateNemoVoxels(): VoxelCell[] {
       }
     }
   }
-  // 骨节底托与左右四颗饱满圆骨头球（y = 21..32, x = 21..25 与镜像 34..38）
   for (let z = 29; z <= 33; z++) {
     setSymCell(24, 21, z, 'bone_cream', 2);
     setSymCell(24, 22, z, 'bone_cream', 2);
@@ -563,6 +563,15 @@ export function generateNemoVoxels(): VoxelCell[] {
             isTile: y === 32,
           });
         }
+      }
+    }
+  }
+
+  // 2E. 颈底（y = 44）内部隐形环形承托托板，确保 y = 45 颈核与朱红项圈内壁 100% 垂直落座
+  for (let x = 24; x <= 35; x++) {
+    for (let z = 24; z <= 35; z++) {
+      if (isHorizontalInteriorOf(solidTorso, x, 44, z, 2) && !cells.has(keyOf(x, 44, z))) {
+        setCell(x, 44, z, 'core_gray', 2);
       }
     }
   }
@@ -727,13 +736,25 @@ export function generateNemoVoxels(): VoxelCell[] {
     }
   }
 
-  // 眉心下方内部隐形横向连梁（y = 58..61, z = 38..40），上接 y = 61 额头白条与眼眶内壁，确保 100% 垂直连通
-  for (let y = 58; y <= 61; y++) {
+  // 眉心下方内部隐形横向连梁（y = 57..61, z = 38..40），从 y = 57 稳稳承托 y = 58..61 额头白条与眼眶内壁
+  for (let y = 57; y <= 61; y++) {
     for (let x = 20; x <= 39; x++) {
       for (let z = 38; z <= (y >= 59 ? 40 : 39); z++) {
         if (solidHeadAll.has(keyOf(x, y, z)) && !cells.has(keyOf(x, y, z))) {
           setCell(x, y, z, 'fur_white', 6);
         }
+      }
+    }
+  }
+  // 耳基正下方（y = 62）头颅内部隐形托台（仅在下层 y = 61 已有实体承托处补强，绝不向空腔垂挂）
+  for (let x = 21; x <= 25; x++) {
+    for (let z = 25; z <= 31; z++) {
+      if (
+        solidHeadAll.has(keyOf(x, 62, z)) &&
+        cells.has(keyOf(x, 61, z)) &&
+        !cells.has(keyOf(x, 62, z))
+      ) {
+        setSymCell(x, 62, z, 'fur_orange', 6);
       }
     }
   }
@@ -1003,12 +1024,16 @@ export function generateNemoVoxels(): VoxelCell[] {
   }
 
   // =========================================================================
-  // 质量防线：垂直颗粒咬合自动兜底 + 光面平砖防叠压清理
+  // 质量防线：垂直颗粒咬合自动兜底 + 光面平砖防叠压清理 + 严格自底向上步骤分配
   // =========================================================================
   enforceVerticalInterlock(cells, solidTorso, solidHeadAll);
   sanitizeTiles(cells);
 
-  return Array.from(cells.values());
+  const result = Array.from(cells.values());
+  for (const cell of result) {
+    cell.stepId = getStepIdForLayerY(cell.y);
+  }
+  return result;
 }
 
 /**

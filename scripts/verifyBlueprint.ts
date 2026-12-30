@@ -115,10 +115,10 @@ while (vQueue.length > 0) {
   }
 }
 
-/** 3. 全模砖块级镜像对称校验（仅豁免同向光源眼神光所在行） */
+/** 3. 全模砖块级镜像对称校验（仅豁免同向光源眼神光所在眼部行） */
 const MIRROR_SUM = Math.round(NEMO_CX * 2);
 const symBricks = bricks.filter(
-  (b) => b.color !== 'eye_glint' && !(b.stepId === 8 && b.y === EYE_GLINT_Y),
+  (b) => b.color !== 'eye_glint' && !(b.y === EYE_GLINT_Y && b.color === 'eye_dark'),
 );
 const brickKeySet = new Set(
   symBricks.map((b) => [b.x, b.y, b.z, b.w, b.d, b.color, b.stepId, b.isTile].join('|')),
@@ -129,7 +129,7 @@ const asymBricks = symBricks.filter((b) => {
   return !brickKeySet.has(key);
 });
 
-/** 4. 完整体外壳密封性校验（内部骨架与胸腔小骨头 0 外露） */
+/** 4. 完整体外壳密封性校验（内部承重主脊柱 core_gray 0 外露） */
 function countExposedInternal(subset: Brick[]): Brick[] {
   const map = new Map<string, Brick>();
   for (const b of subset) {
@@ -162,7 +162,9 @@ function countExposedInternal(subset: Brick[]): Brick[] {
     }
   }
   return subset.filter((b) => {
-    if (b.stepId !== 2) return false;
+    if (b.color !== 'core_gray' && b.color !== 'bone_white' && b.color !== 'bone_cream') {
+      return false;
+    }
     for (let dx = 0; dx < b.w; dx++) {
       for (let dz = 0; dz < b.d; dz++) {
         for (const [ox, oy, oz] of dirs6) {
@@ -176,8 +178,7 @@ function countExposedInternal(subset: Brick[]): Brick[] {
   });
 }
 
-const exposedWithCollar = countExposedInternal(bricks);
-const noCollarBricks = bricks.filter((b) => b.stepId <= 9);
+const exposedInternal = countExposedInternal(bricks);
 
 const allPassed =
   validation.valid &&
@@ -186,11 +187,11 @@ const allPassed =
   vVis.size === bricks.length &&
   tileCoveredAbove === 0 &&
   asymBricks.length === 0 &&
-  exposedWithCollar.length === 0;
+  exposedInternal.length === 0;
 
 console.log('=== 80 层手办级超清 · 尼莫 3D 积木蓝图自检报告 ===');
 console.log(`总计体素数: ${validation.totalVoxels}`);
-console.log(`合砖后总数: ${validation.totalBricks} 块 (尼莫本体 ${noCollarBricks.length} 块 + 红项圈金牌 ${bricks.length - noCollarBricks.length} 块)`);
+console.log(`合砖后总数: ${validation.totalBricks} 块`);
 console.log(`平均合砖比: ${(validation.totalVoxels / validation.totalBricks).toFixed(2)} 体素/砖`);
 console.log(`空间重叠数: ${validation.overlapCount}`);
 console.log(`全模悬空孤砖数: ${validation.disconnectedBrickIds.length}`);
@@ -201,10 +202,10 @@ console.log(
 );
 console.log(`光面平砖(Tile)上方叠砖数: ${tileCoveredAbove}`);
 console.log(`全模对称步非对称砖数: ${asymBricks.length} / ${symBricks.length}`);
-console.log(`内部骨架/小骨头外露砖数: ${exposedWithCollar.length}`);
+console.log(`内部承重脊柱与小骨头外露砖数: ${exposedInternal.length}`);
 console.log(`综合校验结果: ${allPassed ? 'PASS' : 'FAIL'}`);
 
-console.log('\n--- 10 步零件分布与中途悬空检查 ---');
+console.log('\n--- 10 步自底向上零件分布与中途悬空检查 ---');
 for (let i = 0; i < steps.length; i++) {
   const s = steps[i];
   const fl = stepFloatingCounts[i].floating;
@@ -213,7 +214,7 @@ for (let i = 0; i < steps.length; i++) {
   );
 }
 
-console.log('\n--- 配色分布 ---');
+console.log('\n--- 配色分布 (14 色) ---');
 (Object.entries(validation.colorHistogram) as Array<[BrickColorId, number]>)
   .filter(([, count]) => count > 0)
   .sort((a, b) => b[1] - a[1])
@@ -224,23 +225,11 @@ console.log('\n--- 配色分布 ---');
 if (sideOnlyBricks.length > 0) {
   console.error('\n纯侧贴砖示例:', sideOnlyBricks.slice(0, 10).map((b) => `${b.id}(s${b.stepId},y=${b.y},${b.x},${b.z})`));
 }
-if (exposedWithCollar.length > 0) {
-  console.error('\n内构外露示例:', exposedWithCollar.slice(0, 10).map((b) => `${b.id}(${b.color},y=${b.y},${b.x},${b.z})`));
+if (exposedInternal.length > 0) {
+  console.error('\n内构外露示例:', exposedInternal.slice(0, 10).map((b) => `${b.id}(${b.color},y=${b.y},${b.x},${b.z})`));
 }
 if (asymBricks.length > 0) {
   console.error('\n非对称砖示例:', asymBricks.slice(0, 10).map((b) => `${b.id}(s${b.stepId},${b.color},y=${b.y},x=${b.x},z=${b.z},${b.w}x${b.d})`));
-}
-if (vVis.size < bricks.length) {
-  const notVert = bricks.filter((b) => !vVis.has(b.id));
-  const byStep: Record<number, Brick[]> = {};
-  for (const b of notVert) {
-    byStep[b.stepId] = byStep[b.stepId] ?? [];
-    byStep[b.stepId].push(b);
-  }
-  console.error('\n未垂直连通砖按步骤汇总:');
-  for (const [sid, arr] of Object.entries(byStep)) {
-    console.error(`  Step ${sid}: ${arr.length} 块`, arr.slice(0, 6).map((b) => `${b.color}@y=${b.y}:${b.x},${b.z}(${b.w}x${b.d})`));
-  }
 }
 
 if (!allPassed) {

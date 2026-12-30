@@ -11,7 +11,7 @@ export interface BrickMaterialSpec {
 }
 
 /**
- * 精准取色自官方《猛兽派对》尼莫渲染图与局部特写的 ABS 积木物理色板
+ * 精准取色自官方《猛兽派对》尼莫渲染图与局部特写的 ABS 积木物理色板（14 色）
  */
 export const BRICK_PALETTE: Record<BrickColorId, BrickMaterialSpec> = {
   fur_orange: {
@@ -138,81 +138,78 @@ export interface StepDefinition {
   subtitle: string;
   storyNote?: string;
   explodeDir: [number, number, number];
-  subAssemblyOffset?: [number, number, number];
 }
 
-/** 10 步典藏语义组装顺序（自底向上、零悬空、100% 砖块级镜像对称） */
+/** 严格按高度层（y = 0..79）自底向上逐层咬合的 10 步拼搭顺序（零悬空、100% 砖块级对称） */
 export const STEP_DEFINITIONS: StepDefinition[] = [
   {
     id: 1,
     title: '稳固橘色小短腿',
-    subtitle: '左右对称墩实落地的柯基圆胖小短腿',
+    subtitle: '双腿墩实落地，稳稳托起整个身体（y = 0~4）',
     storyNote: '一步一站稳，胖嘟嘟的尼莫准备登场',
-    explodeDir: [0, -2.0, 0.3],
+    explodeDir: [0, -2.0, 0.2],
   },
   {
     id: 2,
-    title: '核心骨架与小骨头',
-    subtitle: '承重十字支架与藏在胸腔里的大号 3D 积木小骨头',
-    storyNote: '把一根最爱的小骨头悄悄藏进尼莫肚子里',
-    explodeDir: [0, 0, -0.4],
+    title: '下腹底盘与小尾尖',
+    subtitle: '裆底合拢、承重底盘、臀后小圆尾与白手套底缘（y = 5~12）',
+    storyNote: '圆滚滚的底盘与小尾尖稳稳衔接',
+    explodeDir: [0, -1.3, -0.5],
   },
   {
     id: 3,
-    title: '橘色躯干与短尾尖',
-    subtitle: '饱满梨形暖橘背壳、光滑后颈与臀后极短小圆尾',
-    storyNote: '圆滚滚的柯基后背与藏不住的小尾尖',
-    explodeDir: [0, -0.4, -1.6],
+    title: '奶白肚底与白手套',
+    subtitle: '饱满下腹奶白肚皮、圆胖白手套与粉嫩小指肚（y = 13~20）',
+    storyNote: '套上软萌白手套，随时准备开派对',
+    explodeDir: [0, -0.8, 0.8],
   },
   {
     id: 4,
-    title: '奶霜大圆肚皮',
-    subtitle: '正面丝滑圆弧嵌合的大片倒卵形奶白肚皮与白喉',
-    storyNote: '软乎乎的大白肚皮拼上，柯基的萌感瞬间出来',
-    explodeDir: [0, -0.3, 2.8],
+    title: '圆滚滚躯干与双臂',
+    subtitle: '梨形暖橘后背、大片奶霜大圆肚与抱肚圆胖双臂（y = 21~35）',
+    storyNote: '软乎乎的大圆肚皮与暖橘双臂成形',
+    explodeDir: [0, -0.2, 0.5],
   },
   {
     id: 5,
-    title: '垂落双臂与白手套',
-    subtitle: '橘色圆胖小臂与末端无分指白色小手套',
-    storyNote: '套上软萌白手套，随时准备开派对',
-    explodeDir: [0, 0.2, 1.4],
-    subAssemblyOffset: [0, 2.5, 8.5],
+    title: '浑圆双肩与圆形金牌',
+    subtitle: '连续圆拱收肩与胸前 8×9 正圆浮雕珠光金 nemo 牌（y = 36~44）',
+    storyNote: '亮闪闪的正圆 nemo 金牌挂上胸前',
+    explodeDir: [0, 0.4, 1.2],
   },
   {
     id: 6,
-    title: '柯基圆头与外翘颊毛',
-    subtitle: '高精曲面大圆头颅、额头白竖条与蓬松外翘腮毛',
-    storyNote: '标志性的两撮蓬松外翘腮毛，一眼认出是尼莫',
-    explodeDir: [0, 1.8, -0.4],
+    title: '360° 经典朱红项圈',
+    subtitle: '紧贴颈沟严丝合缝包裹的 2 层朱红项圈与挂扣（y = 45~46）',
+    storyNote: '扣紧标志性朱红项圈，皇家柯基认证',
+    explodeDir: [0, 0.9, 1.4],
   },
   {
     id: 7,
-    title: '前凸奶白圆吻部',
-    subtitle: '饱满左右双嘴囊与温柔微翘的 ω 微笑唇弧',
-    storyNote: '奶呼呼的小嘴套支棱起来，憨笑神韵初现',
-    explodeDir: [0, 0.5, 3.6],
+    title: '圆鼓白吻部与外翘颊毛',
+    subtitle: '独立圆下巴、立体 ω 微笑唇弧与蓬松外翘三角颊毛（y = 47~54）',
+    storyNote: '两撮蓬松外翘腮毛与憨笑嘴套初现神韵',
+    explodeDir: [0, 1.3, 1.0],
   },
   {
     id: 8,
-    title: '大黑圆鼻与曜黑豆眼',
-    subtitle: '8×6 贴合圆角倒三角亮黑圆鼻与圆润高光曜黑豆眼',
-    storyNote: '点亮清澈眼神光，呆萌无辜的尼莫瞬间活过来了',
-    explodeDir: [0, 0.8, 4.4],
+    title: '大黑圆鼻与上脸颊',
+    subtitle: '8×6 贴合圆角倒三角亮黑圆鼻与饱满上脸颊（y = 55~60）',
+    storyNote: '亮晶晶的大黑圆鼻稳稳落位',
+    explodeDir: [0, 1.8, 1.4],
   },
   {
     id: 9,
-    title: '圆润微外撇大立耳',
-    subtitle: '微外撇柯基圆钝大耳、奶白绒边与纯净深凹柔粉耳窝',
-    storyNote: '竖起两只圆润大耳朵，听见派对开场铃声',
-    explodeDir: [0, 3.2, 0.2],
+    title: '曜黑豆眼与饱满前额',
+    subtitle: '竖椭圆亮黑豆眼、右上眼神光、额头白条与耳基（y = 61~70）',
+    storyNote: '点亮清澈眼神光，呆萌无辜的尼莫活过来了',
+    explodeDir: [0, 2.3, 0.8],
   },
   {
     id: 10,
-    title: '红项圈与圆形金牌',
-    subtitle: '紧贴颈沟的 360° 无缝朱红项圈与正圆珠光金 nemo 牌',
-    storyNote: '戴上专属红项圈与圆金牌，皇家柯基正式认证',
-    explodeDir: [0, 0.5, 3.8],
-    subAssemblyOffset: [0, 1.2, 9.0],
+    title: '圆润头顶与柯基大立耳',
+    subtitle: '收窄圆润头顶、微拱圆钝双立耳与柔粉深凹耳窝（y = 71~79）',
+    storyNote: '竖起两只圆润大耳朵，尼莫正式完工！',
+    explodeDir: [0, 3.0, 0.2],
   },
 ];
