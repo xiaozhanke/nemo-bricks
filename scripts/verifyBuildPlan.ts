@@ -124,7 +124,7 @@ const ok =
   brickByBrickFloating === 0 &&
   substepFloatingIssues.length === 0;
 
-console.log('=== 猛兽派对 · 尼莫拼搭计划（BuildPlan）严苛零悬空自检报告 ===');
+console.log('=== 尼莫拼搭计划（BuildPlan）严苛零悬空自检报告 ===');
 console.log(`总砖块数: ${plan.totalBricks}`);
 console.log(`总小节数: ${plan.subSteps.length} 节（跨层混合小节数: ${multiLayerSubSteps}）`);
 console.log(`每小节砖数范围: ${minSubStepSize} ~ ${maxSubStepSize} 块`);

@@ -11,7 +11,7 @@ export interface BrickMaterialSpec {
 }
 
 /**
- * 精准取色自官方《猛兽派对》尼莫渲染图与局部特写的 ABS 积木物理色板（14 色）
+ * 尼莫 3D 积木雕塑 ABS 物理色板（14 色）
  */
 export const BRICK_PALETTE: Record<BrickColorId, BrickMaterialSpec> = {
   fur_orange: {

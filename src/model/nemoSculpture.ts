@@ -1,7 +1,7 @@
 import type { BrickColorId, BuildStepId, VoxelCell } from './types.ts';
 
 /**
- * 80 层手办级超清分辨率《猛兽派对》尼莫 3D 积木雕塑网格常量
+ * 80 层手办级超清分辨率尼莫 3D 积木雕塑网格常量
  * 严格对齐正视 / 3/4 侧视 / 背视三视图正交基准（Orthographic Turnaround）：
  * - 偶数宽度对称中轴 NEMO_CX = 29.5（MIRROR_SUM = 59），总高 80 层（y = 0..79，物理高 64.0 × 含臂宽 42.0 ≈ 1.52:1）
  * - 核心造型特点：
@@ -370,7 +370,7 @@ function isGlovePinkTip(x: number, y: number, z: number, side: -1 | 1): boolean 
 }
 
 /**
- * 生成 85 层手办级超清《猛兽派对》尼莫 3D 积木体素集合
+ * 生成 80 层手办级超清尼莫 3D 积木体素集合
  */
 export function generateNemoVoxels(): VoxelCell[] {
   const cells = new Map<string, VoxelCell>();
